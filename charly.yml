@@ -24,11 +24,13 @@ valkey:
                       rpm: "https://rpms.remirepo.net/fedora/remi-release-$(rpm -E %fedora).rpm"
         env:
             VALKEY_URL: "redis://127.0.0.1:6379"
-        port:
-            - 6379
-        volume:
-            - name: valkey-data
-              path: "~/.valkey"
+        provide:
+            endpoint:
+                port-6379: {port: 6379}
+        mount:
+            valkey-data:
+                path: "~/.valkey"
+                lease: exclusive
         service:
             - name: valkey
               exec: "/usr/bin/valkey-server --bind 0.0.0.0 --port 6379 --protected-mode no --dir %(ENV_HOME)s/.valkey --save 60 1 --loglevel notice"
@@ -87,7 +89,6 @@ valkey:
               command:
                 command: valkey-cli -h 127.0.0.1 -p 6379 set charly-check-probe charly-check-ok && valkey-cli -h 127.0.0.1 -p 6379 get charly-check-probe
                 in_container: true
-
 valkey-skill:
     skill:
         name: valkey
